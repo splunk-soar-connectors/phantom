@@ -27,9 +27,7 @@ class FindListitemParams(Params):
         description="Column index to match against (indexing starts at 0)",
         required=False,
     )
-    values: str = Param(
-        description="Value to search for", required=True, cef_types=["*"]
-    )
+    values: str = Param(description="Value to search for", required=True, cef_types=["*"])
     exact_match: bool = Param(
         description="List value must match exactly", required=False, default=True
     )
@@ -76,9 +74,7 @@ def find_listitem(
 ) -> list[FindListitemOutput]:
     client = get_client(asset)
 
-    column_index = validate_integer(
-        params.column_index, "column_index", allow_zero=True
-    )
+    column_index = validate_integer(params.column_index, "column_index", allow_zero=True)
 
     endpoint = f"/rest/decided_list/{quote(params.list, safe='')}"
     _response, resp_data = client.make_rest_call(endpoint)

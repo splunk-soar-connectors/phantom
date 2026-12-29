@@ -48,9 +48,7 @@ class UpdateListOutput(ActionOutput):
     read_only=False,
     render_as="json",
 )
-def update_list(
-    params: UpdateListParams, soar: SOARClient, asset: Asset
-) -> UpdateListOutput:
+def update_list(params: UpdateListParams, soar: SOARClient, asset: Asset) -> UpdateListOutput:
     client = get_client(asset)
 
     row_number = validate_integer(params.row_number, "row_number", allow_zero=True)
@@ -77,9 +75,7 @@ def update_list(
 
     data = {"update_rows": {str(row_number): row_values}}
 
-    client.make_rest_call(
-        f"/rest/decided_list/{list_identifier}", data=data, method="post"
-    )
+    client.make_rest_call(f"/rest/decided_list/{list_identifier}", data=data, method="post")
 
     soar.set_message("Success: True")
     return UpdateListOutput(success=True)

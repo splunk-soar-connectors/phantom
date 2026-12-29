@@ -29,12 +29,8 @@ from ..helper import PhantomClientError
 
 class FindArtifactsParams(Params):
     cef_key: str = Param(description="CEF key to search on", required=False)
-    values: str = Param(
-        description="Value to search for", required=True, cef_types=["*"]
-    )
-    exact_match: bool = Param(
-        description="Value must match exactly", required=False, default=True
-    )
+    values: str = Param(description="Value to search for", required=True, cef_types=["*"])
+    exact_match: bool = Param(description="Value must match exactly", required=False, default=True)
     limit_search: bool = Param(
         description="Limit search to given container IDs", required=False, default=False
     )
@@ -101,19 +97,13 @@ def find_artifacts(
         resolved = []
         for entry in container_ids.replace(",", " ").split():
             entry = entry.strip()  # noqa: PLW2901
-            candidate = (
-                soar.get_executing_container_id() if entry == "current" else entry
-            )
-            if isinstance(candidate, int) or (
-                isinstance(candidate, str) and candidate.isdigit()
-            ):
+            candidate = soar.get_executing_container_id() if entry == "current" else entry
+            if isinstance(candidate, int) or (isinstance(candidate, str) and candidate.isdigit()):
                 resolved.append(int(candidate))
         container_ids = sorted(set(resolved))
 
         if not container_ids:
-            soar.set_summary(
-                FindArtifactsSummary(artifacts_found=0, server=client.base_uri)
-            )
+            soar.set_summary(FindArtifactsSummary(artifacts_found=0, server=client.base_uri))
             return []
 
     cef_key = params.cef_key
@@ -125,7 +115,9 @@ def find_artifacts(
     url_enc_values = quote(values, safe="")
 
     if cef_key and exact_match:
-        endpoint = f"/rest/artifact?_filter_cef__{quote(cef_key, safe='')}={url_enc_values!r}&pretty"
+        endpoint = (
+            f"/rest/artifact?_filter_cef__{quote(cef_key, safe='')}={url_enc_values!r}&pretty"
+        )
     elif cef_key:
         endpoint = f"/rest/artifact?_filter_cef__{quote(cef_key, safe='')}__icontains={url_enc_values!r}&pretty"
     else:
@@ -191,7 +183,5 @@ def find_artifacts(
             )
         )
 
-    soar.set_summary(
-        FindArtifactsSummary(artifacts_found=len(records), server=client.base_uri)
-    )
+    soar.set_summary(FindArtifactsSummary(artifacts_found=len(records), server=client.base_uri))
     return outputs

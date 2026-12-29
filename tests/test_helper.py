@@ -68,9 +68,7 @@ def test_make_rest_call_threads_timeout_and_verify_cert_overrides():
     mock_response.text = "{}"
     mock_response.json.return_value = {}
 
-    with patch(
-        "src.helper.requests.request", return_value=mock_response
-    ) as mock_request:
+    with patch("src.helper.requests.request", return_value=mock_response) as mock_request:
         client.make_rest_call("/rest/version", timeout=5, verify_cert=False)
 
     assert mock_request.call_args.kwargs["timeout"] == 5
@@ -93,9 +91,7 @@ def test_make_rest_call_defaults_timeout_and_verify_cert_when_not_overridden():
     mock_response.text = "{}"
     mock_response.json.return_value = {}
 
-    with patch(
-        "src.helper.requests.request", return_value=mock_response
-    ) as mock_request:
+    with patch("src.helper.requests.request", return_value=mock_response) as mock_request:
         client.make_rest_call("/rest/version")
 
     assert mock_request.call_args.kwargs["timeout"] == TIMEOUT

@@ -25,9 +25,7 @@ from ..helper import PhantomClientError, validate_integer
 
 class GetActionParams(Params):
     action_name: str = Param(description="Name of action to search for", required=True)
-    parameters: str = Param(
-        description="Parameters to search for, in JSON format", required=False
-    )
+    parameters: str = Param(description="Parameters to search for, in JSON format", required=False)
     app: str = Param(description="App to filter on", required=False)
     asset: str = Param(description="Asset to filter on", required=False)
     time_limit: int = Param(description="Hours to search back", required=False)
@@ -53,9 +51,7 @@ class GetActionOutput(PermissiveActionOutput):
     render_as="json",
     summary_type=GetActionSummary,
 )
-def get_action(
-    params: GetActionParams, soar: SOARClient, asset: Asset
-) -> list[GetActionOutput]:
+def get_action(params: GetActionParams, soar: SOARClient, asset: Asset) -> list[GetActionOutput]:
     client = get_client(asset)
 
     url_params: dict = {
@@ -70,9 +66,7 @@ def get_action(
         try:
             parameters = json.loads(params.parameters)
         except Exception as e:
-            raise PhantomClientError(
-                "Could not load JSON from 'parameters' parameter"
-            ) from e
+            raise PhantomClientError("Could not load JSON from 'parameters' parameter") from e
 
         search_key, search_value = parameters.popitem()
         is_not_string = isinstance(search_value, (float, int, bool))
@@ -112,13 +106,9 @@ def get_action(
     while True:
         page_params = dict(url_params)
         page_params["page"] = page
-        page_params["page_size"] = (
-            min(page_size, limit - len(action_runs)) if limit else page_size
-        )
+        page_params["page_size"] = min(page_size, limit - len(action_runs)) if limit else page_size
 
-        _response, resp_json = client.make_rest_call(
-            "/rest/app_run", params=page_params
-        )
+        _response, resp_json = client.make_rest_call("/rest/app_run", params=page_params)
 
         page_data = resp_json.get("data", [])
         action_runs.extend(page_data)

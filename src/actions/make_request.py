@@ -37,18 +37,14 @@ class PhantomMakeRequestOutput(ActionOutput):
 
 
 @app.make_request()
-def make_request(
-    params: PhantomMakeRequestParams, asset: Asset
-) -> PhantomMakeRequestOutput:
+def make_request(params: PhantomMakeRequestParams, asset: Asset) -> PhantomMakeRequestOutput:
     if params.endpoint.startswith(("http://", "https://")):
         raise ActionFailure(
             f"Invalid endpoint: {params.endpoint}. Do not include the base URL — "
             "it is derived from the asset configuration."
         )
 
-    endpoint = (
-        params.endpoint if params.endpoint.startswith("/") else f"/{params.endpoint}"
-    )
+    endpoint = params.endpoint if params.endpoint.startswith("/") else f"/{params.endpoint}"
 
     headers = None
     if params.headers:
@@ -79,6 +75,4 @@ def make_request(
         verify_cert=params.verify_ssl,
     )
 
-    return PhantomMakeRequestOutput(
-        status_code=response.status_code, response_body=response.text
-    )
+    return PhantomMakeRequestOutput(status_code=response.status_code, response_body=response.text)

@@ -76,9 +76,7 @@ class PhantomClient:
         try:
             resp_json = response.json()
         except Exception as e:
-            raise PhantomClientError(
-                PHANTOM_ERR_PARSE_JSON_RESPONSE.format(str(e))
-            ) from e
+            raise PhantomClientError(PHANTOM_ERR_PARSE_JSON_RESPONSE.format(str(e))) from e
 
         if isinstance(resp_json, list):
             return resp_json
@@ -86,17 +84,13 @@ class PhantomClient:
         failed = resp_json.get("failed", False)
         if failed:
             message = resp_json.get("message") or "Error message is unavailable"
-            raise PhantomClientError(
-                PHANTOM_ERR_SERVER.format(response.status_code, message)
-            )
+            raise PhantomClientError(PHANTOM_ERR_SERVER.format(response.status_code, message))
 
         if 200 <= response.status_code < 399:
             return resp_json
 
         message = resp_json.get("message") or "Error message is unavailable"
-        raise PhantomClientError(
-            PHANTOM_ERR_SERVER.format(response.status_code, message)
-        )
+        raise PhantomClientError(PHANTOM_ERR_SERVER.format(response.status_code, message))
 
     def _process_response(self, response):
         content_type = response.headers.get("Content-Type", "")
@@ -170,9 +164,7 @@ class PhantomClient:
         except requests.exceptions.SSLError as e:
             raise PhantomClientError(f"HTTPS SSL validation failed: {e}") from e
         except Exception as e:
-            raise PhantomClientError(
-                f"Error connecting to server. Error Details: {e}"
-            ) from e
+            raise PhantomClientError(f"Error connecting to server. Error Details: {e}") from e
 
         return response, self._process_response(response)
 
@@ -195,23 +187,17 @@ def _validate_phantom_server(host: str) -> None:
             packed = socket.inet_aton(bare_host)
             unpacked = socket.inet_ntoa(packed)
         except Exception as e:
-            raise ActionFailure(
-                f"Unable to do ip to name conversion on {bare_host}"
-            ) from e
+            raise ActionFailure(f"Unable to do ip to name conversion on {bare_host}") from e
     else:
         try:
             unpacked = socket.gethostbyname(bare_host)
         except Exception as e:
-            raise ActionFailure(
-                f"Unable to do name to ip conversion on {bare_host}"
-            ) from e
+            raise ActionFailure(f"Unable to do name to ip conversion on {bare_host}") from e
 
     try:
         address = ipaddress.ip_address(unpacked)
     except ValueError as e:
-        raise ActionFailure(
-            f"Unable to parse resolved address {unpacked!r} for {bare_host}"
-        ) from e
+        raise ActionFailure(f"Unable to parse resolved address {unpacked!r} for {bare_host}") from e
 
     if (
         address.is_loopback
@@ -267,9 +253,7 @@ def create_container_copy(
     Returns (new_container_id, artifact_count). Raises PhantomClientError on failure.
     """
     url = f"/rest/container/{container_id}"
-    _response, resp_data = client.make_rest_call(
-        url, ignore_auth=source_local, base_uri=source
-    )
+    _response, resp_data = client.make_rest_call(url, ignore_auth=source_local, base_uri=source)
 
     container = resp_data
     source_artifact_count = container.get("artifact_count")
@@ -304,7 +288,9 @@ def create_container_copy(
     except PhantomClientError as e:
         act_message = str(e)
         if "ingesting asset_id" in act_message:
-            act_message += "If Multi-tenancy is enabled, please make sure the asset is assigned a tenant"
+            act_message += (
+                "If Multi-tenancy is enabled, please make sure the asset is assigned a tenant"
+            )
         elif '"owner_id" Not found' in act_message:
             act_message += ". Try setting the keep_owner parameter to false."
         raise PhantomClientError(act_message) from e
@@ -331,10 +317,7 @@ def create_container_copy(
         )
 
     artifacts = resp_data["data"]
-    if (
-        isinstance(source_artifact_count, int)
-        and len(artifacts) < source_artifact_count
-    ):
+    if isinstance(source_artifact_count, int) and len(artifacts) < source_artifact_count:
         raise PhantomClientError(
             f"Container created:{new_container_id}. Source reports {source_artifact_count} artifact(s) "
             f"but only {len(artifacts)} could be retrieved"
@@ -368,9 +351,7 @@ def create_container_copy(
                 base_uri=destination,
             )
         except PhantomClientError as e:
-            raise PhantomClientError(
-                f"Container created:{new_container_id}. {e}"
-            ) from e
+            raise PhantomClientError(f"Container created:{new_container_id}. {e}") from e
 
     return new_container_id, len(artifacts)
 
@@ -387,13 +368,9 @@ def validate_integer(value, key: str, allow_zero: bool = False) -> int | None:
         raise ActionFailure(PHANTOM_ERR_INVALID_INT.format(msg="", param=key)) from e
 
     if value < 0:
-        raise ActionFailure(
-            PHANTOM_ERR_INVALID_INT.format(msg="non-negative", param=key)
-        )
+        raise ActionFailure(PHANTOM_ERR_INVALID_INT.format(msg="non-negative", param=key))
     if not allow_zero and value == 0:
-        raise ActionFailure(
-            PHANTOM_ERR_INVALID_INT.format(msg="non-zero positive", param=key)
-        )
+        raise ActionFailure(PHANTOM_ERR_INVALID_INT.format(msg="non-zero positive", param=key))
     return value
 
 

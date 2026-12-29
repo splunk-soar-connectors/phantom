@@ -47,9 +47,7 @@ def _is_password_protected_zip(file_path: str) -> bool:
 
     try:
         with zipfile.ZipFile(file_path, "r") as archive:
-            return any(
-                member.flag_bits & _ZIP_ENCRYPTED_FLAG for member in archive.infolist()
-            )
+            return any(member.flag_bits & _ZIP_ENCRYPTED_FLAG for member in archive.infolist())
     except (OSError, zipfile.BadZipFile):
         # Let the existing extraction path report malformed or inaccessible ZIPs.
         return False
@@ -82,9 +80,7 @@ class DeflateItemOutput(PermissiveActionOutput):
     name: str | None = OutputField(column_name="Name")
     hash: str | None = OutputField(cef_types=["sha1"])
     container_id: int | None = OutputField(cef_types=["phantom container id"])
-    vault_id: str | None = OutputField(
-        column_name="Vault ID", cef_types=["sha1", "vault id"]
-    )
+    vault_id: str | None = OutputField(column_name="Vault ID", cef_types=["sha1", "vault id"])
     size: int | None = OutputField(column_name="Size")
     metadata: DeflateItemMetadata | None = OutputField()
 
@@ -104,9 +100,7 @@ class _Deflater:
     ) -> None:
         save_as = file_name or "_invalid_file_name_"
         random_suffix = "_{}".format(
-            "".join(
-                random.SystemRandom().choice(string.ascii_lowercase) for _ in range(16)
-            )
+            "".join(random.SystemRandom().choice(string.ascii_lowercase) for _ in range(16))
         )
         save_as = f"{save_as}{random_suffix}"
         if os.path.dirname(save_as):  # noqa: PTH120
@@ -122,13 +116,9 @@ class _Deflater:
         except Exception as e:
             raise PhantomClientError(f"Failed to add file into vault: {e}") from e
 
-        attachments = self.soar.vault.get_attachment(
-            file_name=file_name, container_id=container_id
-        )
+        attachments = self.soar.vault.get_attachment(file_name=file_name, container_id=container_id)
         if not attachments:
-            raise PhantomClientError(
-                PHANTOM_ERR_GET_VAULT_INFO.format("attachment not found")
-            )
+            raise PhantomClientError(PHANTOM_ERR_GET_VAULT_INFO.format("attachment not found"))
 
         vault_info = None
         for attachment in attachments:
@@ -163,9 +153,7 @@ class _Deflater:
     ) -> None:
         file_type, is_supported = check_deflation_supported_file(file_path)
         if not is_supported:
-            raise PhantomClientError(
-                f"Deflation of file type: {file_type} not supported"
-            )
+            raise PhantomClientError(f"Deflation of file type: {file_type} not supported")
 
         if not has_allowed_archive_extension(file_name, self.deflate_item_extensions):
             return
@@ -265,9 +253,7 @@ def deflate_item(
     except Exception as e:
         raise PhantomClientError(PHANTOM_ERR_GET_VAULT_INFO.format(e)) from e
     if not attachments:
-        raise PhantomClientError(
-            PHANTOM_ERR_GET_VAULT_INFO.format("vault item not found")
-        )
+        raise PhantomClientError(PHANTOM_ERR_GET_VAULT_INFO.format("vault item not found"))
 
     vault_info = attachments[0]
     file_path = vault_info.path

@@ -33,9 +33,7 @@ class ImportContainerParams(Params):
 
 
 class ImportContainerSummary(ActionOutput):
-    container_id: int = OutputField(
-        column_name="New Container", cef_types=["phantom container id"]
-    )
+    container_id: int = OutputField(column_name="New Container", cef_types=["phantom container id"])
     artifact_count: int
 
 
@@ -48,9 +46,7 @@ class ImportContainerSummary(ActionOutput):
     render_as="table",
     summary_type=ImportContainerSummary,
 )
-def import_container(
-    params: ImportContainerParams, soar: SOARClient, asset: Asset
-) -> ActionOutput:
+def import_container(params: ImportContainerParams, soar: SOARClient, asset: Asset) -> ActionOutput:
     client = get_client(asset)
 
     container_id = validate_integer(params.container_id, "container_id")
@@ -70,9 +66,7 @@ def import_container(
     )
 
     soar.set_summary(
-        ImportContainerSummary(
-            container_id=new_container_id, artifact_count=artifact_count
-        )
+        ImportContainerSummary(container_id=new_container_id, artifact_count=artifact_count)
     )
     soar.set_message(f"Container id: {new_container_id}")
     return ActionOutput()

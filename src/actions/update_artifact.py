@@ -84,9 +84,7 @@ def update_artifact(
     overwrite = params.overwrite
 
     if not any((name, label, severity, cef_json, cef_types_json, tags, art_json)):
-        req_params = (
-            "name, label, severity, cef_json, cef_types_json, tags, artifact_json"
-        )
+        req_params = "name, label, severity, cef_json, cef_types_json, tags, artifact_json"
         raise PhantomClientError(
             f"At least one of the following parameters are required to update an artifact: {req_params}"
         )
@@ -132,17 +130,13 @@ def update_artifact(
 
     if tags:
         cleaned_tags = [tag.strip().strip("'\"") for tag in tags.strip("[]").split(",")]
-        output_artifact["tags"] = list(
-            set(existing_artifact.get("tags", []) + cleaned_tags)
-        )
+        output_artifact["tags"] = list(set(existing_artifact.get("tags", []) + cleaned_tags))
 
     if art_json:
         output_artifact.update(load_dirty_json(art_json, "art_json"))
 
     try:
-        _response, resp_data = client.make_rest_call(
-            endpoint, data=output_artifact, method="post"
-        )
+        _response, resp_data = client.make_rest_call(endpoint, data=output_artifact, method="post")
     except PhantomClientError as e:
         raise PhantomClientError(PHANTOM_ERR_UPDATE_ARTIFACT.format(e)) from e
 

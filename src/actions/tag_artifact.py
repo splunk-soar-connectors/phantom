@@ -26,12 +26,8 @@ class TagArtifactParams(Params):
         required=True,
         cef_types=["phantom artifact id"],
     )
-    add_tags: str = Param(
-        description="Comma separated list of tags to add", required=False
-    )
-    remove_tags: str = Param(
-        description="Comma separated list of tags to remove", required=False
-    )
+    add_tags: str = Param(description="Comma separated list of tags to add", required=False)
+    remove_tags: str = Param(description="Comma separated list of tags to remove", required=False)
 
 
 class TagArtifactSummary(ActionOutput):
@@ -54,9 +50,7 @@ class TagArtifactOutput(ActionOutput):
     render_as="table",
     summary_type=TagArtifactSummary,
 )
-def tag_artifact(
-    params: TagArtifactParams, soar: SOARClient, asset: Asset
-) -> TagArtifactOutput:
+def tag_artifact(params: TagArtifactParams, soar: SOARClient, asset: Asset) -> TagArtifactOutput:
     client = get_client(asset)
 
     artifact_id = validate_integer(params.artifact_id, "artifact_id")

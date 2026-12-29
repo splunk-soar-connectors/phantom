@@ -36,9 +36,7 @@ class AddListitemParams(Params):
 
 
 class AddListitemOutput(PermissiveActionOutput):
-    status: str = OutputField(
-        column_name="Status", example_values=["success", "failed"]
-    )
+    status: str = OutputField(column_name="Status", example_values=["success", "failed"])
 
 
 class AddListitemSummary(ActionOutput):
@@ -49,9 +47,7 @@ def _create_list(client, list_name: str, row, soar: SOARClient) -> AddListitemOu
     if isinstance(row, (str, int, float, bool)):
         row = [row]
     payload = {"content": [row], "name": list_name}
-    _response, resp_data = client.make_rest_call(
-        "/rest/decided_list", method="post", data=payload
-    )
+    _response, resp_data = client.make_rest_call("/rest/decided_list", method="post", data=payload)
     soar.set_summary(AddListitemSummary(server=client.base_uri))
     resp_data.pop("status", None)
     return AddListitemOutput(status="success", **resp_data)
@@ -66,9 +62,7 @@ def _create_list(client, list_name: str, row, soar: SOARClient) -> AddListitemOu
     render_as="table",
     summary_type=AddListitemSummary,
 )
-def add_listitem(
-    params: AddListitemParams, soar: SOARClient, asset: Asset
-) -> AddListitemOutput:
+def add_listitem(params: AddListitemParams, soar: SOARClient, asset: Asset) -> AddListitemOutput:
     client = get_client(asset)
 
     list_name = params.list
