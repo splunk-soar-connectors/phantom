@@ -36,7 +36,6 @@ from ..helper import (
     validate_integer,
 )
 
-
 _ZIP_ENCRYPTED_FLAG = 1 << 0
 
 

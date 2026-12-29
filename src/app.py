@@ -18,7 +18,6 @@ from soar_sdk.logging import getLogger
 
 from .helper import PhantomClient, get_client
 
-
 logger = getLogger()
 
 
